@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Lab_3_mobile.ViewModels"
+             xmlns:models="clr-namespace:Lab_3_mobile.Models"
+             xmlns:converters="clr-namespace:Lab_3_mobile.Converters"
+             x:Class="Lab_3_mobile.Views.AircraftListPage"
+             x:DataType="vm:AircraftListViewModel"
+             Title="АвіаПарк">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:StatusToUkrainianConverter x:Key="StatusToUkrainian" />
+            <converters:StatusToColorConverter x:Key="StatusToColor" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,*" BackgroundColor="#F0F4F8">
+
+        <!-- ══════════════ HEADER ══════════════ -->
+        <Grid Grid.Row="0" BackgroundColor="#1A237E" Padding="20,16">
+            <Grid ColumnDefinitions="*,Auto">
+                <VerticalStackLayout Grid.Column="0">
+                    <Label Text="✈️ АвіаПарк"
+                           FontSize="26" FontAttributes="Bold"
+                           TextColor="White" />
+                    <Label Text="Управління авіапарком"
+                           FontSize="13" TextColor="#90CAF9" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1"
+                        Text="＋ Додати"
+                        Clicked="OnAddClicked"
+                        BackgroundColor="#42A5F5"
+                        TextColor="White"
+                        CornerRadius="12"
+                        FontAttributes="Bold"
+                        Padding="16,10" />
+            </Grid>
+        </Grid>
+
+        <!-- ══════════════ ERROR BANNER ══════════════ -->
+        <Frame Grid.Row="1"
+               IsVisible="{Binding HasError}"
+               BackgroundColor="#FFCDD2"
+               BorderColor="#E53935"
+               CornerRadius="10"
+               Margin="16,8,16,0"
+               Padding="14,10">
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="#B71C1C"
+                   FontAttributes="Bold"
+                   FontSize="14" />
+        </Frame>
+
+        <!-- ══════════════ CONTENT ══════════════ -->
+        <Grid Grid.Row="2">
+
+            <!-- Loading indicator -->
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                               IsVisible="{Binding IsLoading}"
+                               Color="#1A237E"
+                               VerticalOptions="Center"
+                               HorizontalOptions="Center" />
+
+            <!-- Empty state -->
+            <VerticalStackLayout IsVisible="{Binding IsLoading, Converter={StaticResource InverseBoolConverter}}"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center"
+                                 Spacing="8">
+                <Label Text="🛩️"
+                       FontSize="60"
+                       HorizontalOptions="Center"
+                       IsVisible="{Binding Aircrafts.Count, Converter={StaticResource ZeroToBoolConverter}}" />
+                <Label Text="Літаки ще не додані"
+                       FontSize="18" TextColor="#90A4AE"
+                       HorizontalOptions="Center"
+                       IsVisible="{Binding Aircrafts.Count, Converter={StaticResource ZeroToBoolConverter}}" />
+            </VerticalStackLayout>
+
+            <!-- Aircraft list -->
+            <CollectionView ItemsSource="{Binding Aircrafts}"
+                            Margin="12,8">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Aircraft">
+                        <SwipeView Margin="0,4">
+
+                            <!-- Swipe to delete -->
+                            <SwipeView.RightItems>
+                                <SwipeItems Mode="Execute">
+                                    <SwipeItem Text="🗑️ Видалити"
+                                               BackgroundColor="#E53935"
+                                               Invoked="OnSwipeDeleteInvoked"
+                                               CommandParameter="{Binding .}" />
+                                </SwipeItems>
+                            </SwipeView.RightItems>
+
+                            <!-- Swipe to edit -->
+                            <SwipeView.LeftItems>
+                                <SwipeItems Mode="Execute">
+                                    <SwipeItem Text="✏️ Редагувати"
+                                               BackgroundColor="#1976D2"
+                                               Invoked="OnSwipeEditInvoked"
+                                               CommandParameter="{Binding .}" />
+                                </SwipeItems>
+                            </SwipeView.LeftItems>
+
+                            <!-- Card -->
+                            <Border BackgroundColor="White"
+                                    StrokeShape="RoundRectangle 16"
+                                    Stroke="#E3E8EF"
+                                    StrokeThickness="1"
+                                    Padding="16,14">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+
+                                    <!-- Status dot + icon -->
+                                    <Border Grid.Column="0"
+                                            BackgroundColor="{Binding Status, Converter={StaticResource StatusToColor}}"
+                                            StrokeShape="RoundRectangle 12"
+                                            WidthRequest="48" HeightRequest="48"
+                                            VerticalOptions="Center">
+                                        <Label Text="✈️" FontSize="22"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                                    </Border>
+
+                                    <!-- Info -->
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                        <Label Text="{Binding Model}"
+                                               FontSize="16" FontAttributes="Bold"
+                                               TextColor="#1A237E" />
+                                        <Label Text="{Binding Manufacturer}"
+                                               FontSize="13" TextColor="#607D8B" />
+                                        <Label FontSize="12" TextColor="#78909C">
+                                            <Label.FormattedText>
+                                                <FormattedString>
+                                                    <Span Text="Рег: " FontAttributes="Bold" />
+                                                    <Span Text="{Binding RegistrationNumber}" />
+                                                    <Span Text="  👥 " />
+                                                    <Span Text="{Binding PassengerCapacity}" />
+                                                    <Span Text=" міс." />
+                                                </FormattedString>
+                                            </Label.FormattedText>
+                                        </Label>
+                                        <Label Text="{Binding Status, Converter={StaticResource StatusToUkrainian}}"
+                                               FontSize="12"
+                                               TextColor="{Binding Status, Converter={StaticResource StatusToColor}}"
+                                               FontAttributes="Bold" />
+                                    </VerticalStackLayout>
+
+                                    <!-- Action buttons -->
+                                    <VerticalStackLayout Grid.Column="2" Spacing="6">
+                                        <Button Text="👁"
+                                                WidthRequest="40" HeightRequest="36"
+                                                Padding="0"
+                                                BackgroundColor="#E3F2FD"
+                                                TextColor="#1976D2"
+                                                CornerRadius="8"
+                                                FontSize="16"
+                                                Clicked="OnViewClicked"
+                                                CommandParameter="{Binding .}" />
+                                        <Button Text="✏️"
+                                                WidthRequest="40" HeightRequest="36"
+                                                Padding="0"
+                                                BackgroundColor="#E8F5E9"
+                                                TextColor="#388E3C"
+                                                CornerRadius="8"
+                                                FontSize="14"
+                                                Clicked="OnEditClicked"
+                                                CommandParameter="{Binding .}" />
+                                        <Button Text="🗑️"
+                                                WidthRequest="40" HeightRequest="36"
+                                                Padding="0"
+                                                BackgroundColor="#FFEBEE"
+                                                TextColor="#D32F2F"
+                                                CornerRadius="8"
+                                                FontSize="14"
+                                                Clicked="OnDeleteClicked"
+                                                CommandParameter="{Binding .}" />
+                                    </VerticalStackLayout>
+
+                                </Grid>
+                            </Border>
+                        </SwipeView>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="80" Color="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+        </Grid>
+    </Grid>
+</ContentPage>

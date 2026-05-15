@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Lab_3_mobile.ViewModels"
+             xmlns:models="clr-namespace:Lab_3_mobile.Models"
+             xmlns:converters="clr-namespace:Lab_3_mobile.Converters"
+             x:Class="Lab_3_mobile.Views.AircraftDetailPage"
+             x:DataType="vm:AircraftDetailViewModel"
+             Title="{Binding PageTitle}">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:StatusToUkrainianConverter x:Key="StatusToUkrainian"/>
+            <converters:StatusToColorConverter x:Key="StatusToColor"/>
+            <converters:InverseBoolConverter x:Key="InverseBool"/>
+            <Style x:Key="FieldLabel" TargetType="Label">
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="FontAttributes" Value="Bold"/>
+                <Setter Property="TextColor" Value="#607D8B"/>
+                <Setter Property="Margin" Value="0,12,0,4"/>
+            </Style>
+            <Style x:Key="InputEntry" TargetType="Entry">
+                <Setter Property="BackgroundColor" Value="#F5F7FA"/>
+                <Setter Property="TextColor" Value="#1A237E"/>
+                <Setter Property="FontSize" Value="15"/>
+                <Setter Property="HeightRequest" Value="48"/>
+                <Setter Property="Margin" Value="0,0,0,0"/>
+            </Style>
+            <Style x:Key="ReadonlyFrame" TargetType="Frame">
+                <Setter Property="BackgroundColor" Value="#ECEFF1"/>
+                <Setter Property="BorderColor" Value="#CFD8DC"/>
+                <Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="Padding" Value="14,12"/>
+                <Setter Property="HasShadow" Value="False"/>
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto" BackgroundColor="#F0F4F8">
+
+        <!-- ══════════ HEADER ══════════ -->
+        <Grid Grid.Row="0" BackgroundColor="#1A237E" Padding="20,14">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Label Grid.Column="0" Text="✈️" FontSize="28" VerticalOptions="Center"/>
+                <VerticalStackLayout Grid.Column="1" Margin="12,0,0,0">
+                    <Label Text="{Binding PageTitle}"
+                           FontSize="20" FontAttributes="Bold" TextColor="White"/>
+                    <Label Text="Авіакомпанія"
+                           FontSize="12" TextColor="#90CAF9"/>
+                </VerticalStackLayout>
+                <!-- Edit button (shown only in view mode) -->
+                <Button Grid.Column="2"
+                        Text="✏️ Редагувати"
+                        IsVisible="{Binding IsViewMode}"
+                        Clicked="OnSwitchToEditClicked"
+                        BackgroundColor="#42A5F5"
+                        TextColor="White"
+                        CornerRadius="10"
+                        FontSize="13"
+                        Padding="12,8"/>
+            </Grid>
+        </Grid>
+
+        <!-- ══════════ FORM ══════════ -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,12" Spacing="0">
+
+                <!-- Error banner -->
+                <Frame IsVisible="{Binding HasError}"
+                       BackgroundColor="#FFCDD2"
+                       BorderColor="#E53935"
+                       CornerRadius="12"
+                       Padding="14,12"
+                       Margin="0,0,0,10"
+                       HasShadow="False">
+                    <Label Text="{Binding ErrorMessage}"
+                           TextColor="#B71C1C"
+                           FontAttributes="Bold"
+                           FontSize="14"/>
+                </Frame>
+
+                <!-- ── Модель ── -->
+                <Label Text="МОДЕЛЬ ЛІТАКА" Style="{StaticResource FieldLabel}"/>
+                <Frame IsVisible="{Binding IsReadOnly}" Style="{StaticResource ReadonlyFrame}">
+                    <Label Text="{Binding Model}" FontSize="15" TextColor="#1A237E"/>
+                </Frame>
+                <Border IsVisible="{Binding IsReadOnly, Converter={StaticResource InverseBool}}"
+                        StrokeShape="RoundRectangle 10"
+                        Stroke="#B0BEC5" BackgroundColor="#F5F7FA">
+                    <Entry Placeholder="напр. Boeing 737-800"
+                           Text="{Binding Model}"
+                           Style="{StaticResource InputEntry}"
+                           IsReadOnly="{Binding IsReadOnly}"/>
+                </Border>
+
+                <!-- ── Виробник ── -->
+                <Label Text="ВИРОБНИК" Style="{StaticResource FieldLabel}"/>
+                <Frame IsVisible="{Binding IsReadOnly}" Style="{StaticResource ReadonlyFrame}">
+                    <Label Text="{Binding Manufacturer}" FontSize="15" TextColor="#1A237E"/>
+                </Frame>
+                <Border IsVisible="{Binding IsReadOnly, Converter={StaticResource InverseBool}}"
+                        StrokeShape="RoundRectangle 10"
+                        Stroke="#B0BEC5" BackgroundColor="#F5F7FA">
+                    <Entry Placeholder="напр. Boeing"
+                           Text="{Binding Manufacturer}"
+                           Style="{StaticResource InputEntry}"/>
+                </Border>
+
+                <!-- ── Реєстраційний номер ── -->
+                <Label Text="РЕЄСТРАЦІЙНИЙ НОМЕР" Style="{StaticResource FieldLabel}"/>
+                <Frame IsVisible="{Binding IsReadOnly}" Style="{StaticResource ReadonlyFrame}">
+                    <Label Text="{Binding RegistrationNumber}" FontSize="15" TextColor="#1A237E"/>
+                </Frame>
+                <Border IsVisible="{Binding IsReadOnly, Converter={StaticResource InverseBool}}"
+                        StrokeShape="RoundRectangle 10"
+                        Stroke="#B0BEC5" BackgroundColor="#F5F7FA">
+                    <Entry Placeholder="напр. UR-PSA"
+                           Text="{Binding RegistrationNumber}"
+                           Style="{StaticResource InputEntry}"/>
+                </Border>
+
+                <!-- ── Числові поля: 3 колонки ── -->
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" Margin="0,0,0,0">
+
+                    <VerticalStackLayout Grid.Column="0">
+                        <Label Text="МІСЦЬ" Style="{StaticResource FieldLabel}"/>
+                        <Frame IsVisible="{Binding IsReadOnly}" Style="{StaticResource ReadonlyFrame}">
+                            <Label Text="{Binding PassengerCapacityText}" FontSize="15" TextColor="#1A237E"/>
+                        </Frame>
+                        <Border IsVisible="{Binding IsReadOnly, Converter={StaticResource InverseBool}}"
+                                StrokeShape="RoundRectangle 10"
+                                Stroke="#B0BEC5" BackgroundColor="#F5F7FA">
+                            <Entry Placeholder="189"
+                                   Text="{Binding PassengerCapacityText}"
+                                   Keyboard="Numeric"
+                                   Style="{StaticResource InputEntry}"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1">
+                        <Label Text="ДАЛЬНІСТЬ (КМ)" Style="{StaticResource FieldLabel}"/>
+                        <Frame IsVisible="{Binding IsReadOnly}" Style="{StaticResource ReadonlyFrame}">
+                            <Label Text="{Binding RangeKmText}" FontSize="15" TextColor="#1A237E"/>
+                        </Frame>
+                        <Border IsVisible="{Binding IsReadOnly, Converter={StaticResource InverseBool}}"
+                                StrokeShape="RoundRectangle 10"
+                                Stroke="#B0BEC5" BackgroundColor="#F5F7FA">
+                            <Entry Placeholder="5765"
+                                   Text="{Binding RangeKmText}"
+                                   Keyboard="Numeric"
+                                   Style="{StaticResource InputEntry}"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="2">
+                        <Label Text="РІК" Style="{StaticResource FieldLabel}"/>
+                        <Frame IsVisible="{Binding IsReadOnly}" Style="{StaticResource ReadonlyFrame}">
+                            <Label Text="{Binding YearOfManufactureText}" FontSize="15" TextColor="#1A237E"/>
+                        </Frame>
+                        <Border IsVisible="{Binding IsReadOnly, Converter={StaticResource InverseBool}}"
+                                StrokeShape="RoundRectangle 10"
+                                Stroke="#B0BEC5" BackgroundColor="#F5F7FA">
+                            <Entry Placeholder="2023"
+                                   Text="{Binding YearOfManufactureText}"
+                                   Keyboard="Numeric"
+                                   Style="{StaticResource InputEntry}"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                </Grid>
+
+                <!-- ── Статус ── -->
+                <Label Text="СТАТУС" Style="{StaticResource FieldLabel}"/>
+                <Frame IsVisible="{Binding IsReadOnly}" Style="{StaticResource ReadonlyFrame}">
+                    <Label Text="{Binding SelectedStatus, Converter={StaticResource StatusToUkrainian}}"
+                           FontSize="15"
+                           TextColor="{Binding SelectedStatus, Converter={StaticResource StatusToColor}}"
+                           FontAttributes="Bold"/>
+                </Frame>
+                <Border IsVisible="{Binding IsReadOnly, Converter={StaticResource InverseBool}}"
+                        StrokeShape="RoundRectangle 10"
+                        Stroke="#B0BEC5" BackgroundColor="#F5F7FA">
+                    <Picker Title="Оберіть статус"
+                            ItemsSource="{Binding StatusOptions}"
+                            SelectedItem="{Binding SelectedStatus}"
+                            TextColor="#1A237E"
+                            FontSize="15"
+                            HeightRequest="48">
+                        <Picker.ItemDisplayBinding>
+                            <Binding Path="." Converter="{StaticResource StatusToUkrainian}"/>
+                        </Picker.ItemDisplayBinding>
+                    </Picker>
+                </Border>
+
+                <BoxView HeightRequest="20" Color="Transparent"/>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- ══════════ BOTTOM BUTTONS ══════════ -->
+        <Grid Grid.Row="2"
+              IsVisible="{Binding IsViewMode, Converter={StaticResource InverseBool}}"
+              BackgroundColor="White"
+              Padding="16,12"
+              ColumnDefinitions="*,*"
+              ColumnSpacing="12">
+
+            <Button Grid.Column="0"
+                    Text="Скасувати"
+                    Clicked="OnCancelClicked"
+                    BackgroundColor="#ECEFF1"
+                    TextColor="#607D8B"
+                    CornerRadius="14"
+                    HeightRequest="52"
+                    FontAttributes="Bold"
+                    FontSize="15"/>
+
+            <Button Grid.Column="1"
+                    Text="💾 Зберегти"
+                    Clicked="OnSaveClicked"
+                    IsEnabled="{Binding IsSaving, Converter={StaticResource InverseBool}}"
+                    BackgroundColor="#1A237E"
+                    TextColor="White"
+                    CornerRadius="14"
+                    HeightRequest="52"
+                    FontAttributes="Bold"
+                    FontSize="15"/>
+        </Grid>
+
+    </Grid>
+</ContentPage>
