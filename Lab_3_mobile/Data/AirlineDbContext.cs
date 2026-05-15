@@ -17,7 +17,6 @@ public class AirlineDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // Seed початкових даних
         modelBuilder.Entity<Aircraft>().HasData(
             new Aircraft
             {

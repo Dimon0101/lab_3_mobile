@@ -22,7 +22,8 @@ public class AircraftRepository : IAircraftRepository
 
     public async Task<Aircraft?> GetByIdAsync(int id)
     {
-        return await _context.Aircrafts.FindAsync(id);
+        return await _context.Aircrafts
+            .FirstOrDefaultAsync(a => a.Id == id);
     }
 
     public async Task<bool> AddAsync(Aircraft aircraft)
@@ -43,6 +44,13 @@ public class AircraftRepository : IAircraftRepository
     {
         try
         {
+            var tracked = _context.ChangeTracker
+                .Entries<Aircraft>()
+                .FirstOrDefault(e => e.Entity.Id == aircraft.Id);
+
+            if (tracked != null)
+                tracked.State = EntityState.Detached;
+
             _context.Aircrafts.Update(aircraft);
             await _context.SaveChangesAsync();
             return true;
@@ -57,7 +65,9 @@ public class AircraftRepository : IAircraftRepository
     {
         try
         {
-            var aircraft = await _context.Aircrafts.FindAsync(id);
+            var aircraft = await _context.Aircrafts
+                .FirstOrDefaultAsync(a => a.Id == id);
+
             if (aircraft is null) return false;
 
             _context.Aircrafts.Remove(aircraft);

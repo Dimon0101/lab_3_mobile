@@ -10,7 +10,6 @@
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- Global converters -->
             <converters:StatusToUkrainianConverter x:Key="StatusToUkrainian"/>
             <converters:StatusToColorConverter x:Key="StatusToColor"/>
             <converters:InverseBoolConverter x:Key="InverseBoolConverter"/>

@@ -9,7 +9,6 @@ public partial class AircraftDetailViewModel : ObservableObject
 {
     private readonly IAircraftRepository _repository;
 
-    // ──────────── Поля форми ────────────
     [ObservableProperty] private int _id;
     [ObservableProperty] private string _model = string.Empty;
     [ObservableProperty] private string _manufacturer = string.Empty;
@@ -19,7 +18,6 @@ public partial class AircraftDetailViewModel : ObservableObject
     [ObservableProperty] private string _registrationNumber = string.Empty;
     [ObservableProperty] private AircraftStatus _selectedStatus;
 
-    // ──────────── UI-стани ────────────
     [ObservableProperty] private bool _isViewMode;
     [ObservableProperty] private bool _isEditMode;
     [ObservableProperty] private bool _isSaving;
@@ -37,7 +35,6 @@ public partial class AircraftDetailViewModel : ObservableObject
         _repository = repository;
     }
 
-    /// <summary>Ініціалізація для перегляду або редагування існуючого запису</summary>
     public void Initialize(Aircraft aircraft, bool viewOnly = false)
     {
         Id = aircraft.Id;
@@ -58,7 +55,6 @@ public partial class AircraftDetailViewModel : ObservableObject
         OnPropertyChanged(nameof(IsReadOnly));
     }
 
-    /// <summary>Перемкнутись із перегляду в редагування</summary>
     [RelayCommand]
     public void SwitchToEdit()
     {
@@ -108,7 +104,6 @@ public partial class AircraftDetailViewModel : ObservableObject
         {
             IsSaving = true;
 
-            // Перевірка унікальності реєстраційного номера
             bool duplicate = await _repository.ExistsRegistrationNumberAsync(
                 RegistrationNumber, Id == 0 ? null : Id);
 

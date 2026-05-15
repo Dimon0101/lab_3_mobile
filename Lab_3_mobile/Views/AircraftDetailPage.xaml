@@ -38,7 +38,6 @@
 
     <Grid RowDefinitions="Auto,*,Auto" BackgroundColor="#F0F4F8">
 
-        <!-- ══════════ HEADER ══════════ -->
         <Grid Grid.Row="0" BackgroundColor="#1A237E" Padding="20,14">
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <Label Grid.Column="0" Text="✈️" FontSize="28" VerticalOptions="Center"/>
@@ -48,7 +47,6 @@
                     <Label Text="Авіакомпанія"
                            FontSize="12" TextColor="#90CAF9"/>
                 </VerticalStackLayout>
-                <!-- Edit button (shown only in view mode) -->
                 <Button Grid.Column="2"
                         Text="✏️ Редагувати"
                         IsVisible="{Binding IsViewMode}"
@@ -61,11 +59,9 @@
             </Grid>
         </Grid>
 
-        <!-- ══════════ FORM ══════════ -->
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Padding="16,12" Spacing="0">
 
-                <!-- Error banner -->
                 <Frame IsVisible="{Binding HasError}"
                        BackgroundColor="#FFCDD2"
                        BorderColor="#E53935"
@@ -79,7 +75,6 @@
                            FontSize="14"/>
                 </Frame>
 
-                <!-- ── Модель ── -->
                 <Label Text="МОДЕЛЬ ЛІТАКА" Style="{StaticResource FieldLabel}"/>
                 <Frame IsVisible="{Binding IsReadOnly}" Style="{StaticResource ReadonlyFrame}">
                     <Label Text="{Binding Model}" FontSize="15" TextColor="#1A237E"/>
@@ -93,7 +88,6 @@
                            IsReadOnly="{Binding IsReadOnly}"/>
                 </Border>
 
-                <!-- ── Виробник ── -->
                 <Label Text="ВИРОБНИК" Style="{StaticResource FieldLabel}"/>
                 <Frame IsVisible="{Binding IsReadOnly}" Style="{StaticResource ReadonlyFrame}">
                     <Label Text="{Binding Manufacturer}" FontSize="15" TextColor="#1A237E"/>
@@ -106,7 +100,6 @@
                            Style="{StaticResource InputEntry}"/>
                 </Border>
 
-                <!-- ── Реєстраційний номер ── -->
                 <Label Text="РЕЄСТРАЦІЙНИЙ НОМЕР" Style="{StaticResource FieldLabel}"/>
                 <Frame IsVisible="{Binding IsReadOnly}" Style="{StaticResource ReadonlyFrame}">
                     <Label Text="{Binding RegistrationNumber}" FontSize="15" TextColor="#1A237E"/>
@@ -119,7 +112,6 @@
                            Style="{StaticResource InputEntry}"/>
                 </Border>
 
-                <!-- ── Числові поля: 3 колонки ── -->
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" Margin="0,0,0,0">
 
                     <VerticalStackLayout Grid.Column="0">
@@ -169,7 +161,6 @@
 
                 </Grid>
 
-                <!-- ── Статус ── -->
                 <Label Text="СТАТУС" Style="{StaticResource FieldLabel}"/>
                 <Frame IsVisible="{Binding IsReadOnly}" Style="{StaticResource ReadonlyFrame}">
                     <Label Text="{Binding SelectedStatus, Converter={StaticResource StatusToUkrainian}}"
@@ -197,7 +188,6 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <!-- ══════════ BOTTOM BUTTONS ══════════ -->
         <Grid Grid.Row="2"
               IsVisible="{Binding IsViewMode, Converter={StaticResource InverseBool}}"
               BackgroundColor="White"

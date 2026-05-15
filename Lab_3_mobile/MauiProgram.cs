@@ -21,21 +21,16 @@ public static class MauiProgram
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
             });
 
-        // ── Database ──
         builder.Services.AddDbContext<AirlineDbContext>();
 
-        // ── Repositories ──
         builder.Services.AddScoped<IAircraftRepository, AircraftRepository>();
 
-        // ── ViewModels ──
         builder.Services.AddTransient<AircraftListViewModel>();
         builder.Services.AddTransient<AircraftDetailViewModel>();
 
-        // ── Pages ──
         builder.Services.AddTransient<AircraftListPage>();
         builder.Services.AddTransient<AircraftDetailPage>();
 
-        // ── App ──
         builder.Services.AddSingleton<App>();
 
 #if DEBUG
